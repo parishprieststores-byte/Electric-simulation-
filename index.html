@@ -14,12 +14,18 @@ svg{width:100%;display:block;border-radius:14px;background:radial-gradient(var(-
 .wire{fill:none;stroke:var(--copper);stroke-width:5;stroke-linecap:round}.dots{fill:none;stroke:var(--flow);stroke-width:5;stroke-linecap:round;stroke-dasharray:0 16;pointer-events:none}
 .hit{fill:none;stroke:transparent;stroke-width:24}.sel{stroke:var(--teal)!important}.body{fill:var(--panel);stroke:var(--mute);stroke-width:2}
 text{fill:var(--ink);font-size:12px;text-anchor:middle;pointer-events:none}.term{fill:var(--copper);stroke:var(--panel);stroke-width:3}.pick{fill:var(--teal);stroke:var(--flow);stroke-width:5}
+.bench{display:flex;gap:4px}.bench svg{flex:1;min-width:0}.rail{width:36px;border-radius:12px;background:linear-gradient(var(--mute),var(--mute)) center/4px 85% no-repeat var(--panel);touch-action:pan-y}
+#drawer{display:grid;grid-template-rows:0fr;visibility:hidden;transition:.25s}#drawer>div{overflow:hidden}#drawer.open{grid-template-rows:1fr;visibility:visible}#drawer h2{font-size:13px;color:var(--mute);margin-top:6px}#drawer .row{margin:4px 0}
+.on{border:2px solid var(--teal);font-weight:700}@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
+.wire.red{stroke:#d63a32}.wire.blue{stroke:#2777d8}.wire.green{stroke:#269350}path.wire{stroke-linejoin:round}body{padding-bottom:96px}
 </style></head><body>
 <header><h1>Circuit Laboratory</h1><button id="dir">Conventional flow</button><button id="theme">Theme</button></header>
 <div class="meters"><div><b id="mv"></b><span>Supply</span></div><div><b id="mi"></b><span>Current</span></div><div><b id="mr"></b><span>Resistance</span></div><div><b id="mp"></b><span>Power</span></div></div>
 <div class="row"><label>Set voltage <output id="ov"></output><input id="V" type="range" min="1.5" max="24" step="0.5"></label><label>Current limit <output id="oi"></output><input id="L" type="range" min="0.01" max="3" step="0.01"></label></div>
 <p id="st" role="status"></p>
-<svg id="s" viewBox="0 0 360 440" aria-label="Circuit workspace"></svg>
-<div class="row"><select id="add" aria-label="Add a part"><option value="">Add part</option><option value="R">Resistor</option><option value="B">Bulb 12 V</option><option value="D">LED</option><option value="S">Switch</option><option value="F">Fuse 1 A</option></select><button id="undo">Undo</button><button id="clear">Clear bench</button></div>
+<div class="row"><button id="addBtn" aria-expanded="false" aria-controls="drawer">Add part</button><button id="undo">Undo</button><button id="clear">Clear bench</button></div>
+<div id="drawer" inert><div></div></div>
+<div class="row" id="colors" role="group" aria-label="Wire colour"></div>
+<div class="bench"><svg id="s" viewBox="0 0 360 440" aria-label="Circuit workspace"></svg><div class="rail" aria-label="Swipe here to scroll the page"></div></div>
 <div class="row" id="tools"></div>
 <script src="app.js"></script></body></html>
