@@ -79,7 +79,7 @@ function route(w,k){
 function draw(){
  solve();const{info,I}=res,u=info[0].u;
  const bat=S.p[0].k=='BAT';$('V').disabled=bat;
- $('run').textContent=running?'Stop test':'Run test';$('report').textContent=report;
+ $('run').textContent=running?'Stop test':'Run test';$('run').classList.toggle('on',running);$('report').textContent=report;
  $('mv').textContent=u.toFixed(2)+' V';$('mi').textContent=fmt(I>1e-5?I:0,'A');$('mr').textContent=I>1e-5?(u/I).toFixed(1)+' Ω':'open';$('mp').textContent=fmt(I>1e-5?u*I:0,'W');
  $('V').value=S.V;$('L').value=S.L;$('ov').textContent=S.V+' V';$('oi').textContent=fmt(S.L,'A');
  let h='';
@@ -141,7 +141,7 @@ $('s').onpointermove=e=>{if(!drag)return;const[x,y]=at(e);if(!drag.moved){if(Mat
  drag.o.x=Math.max(90,Math.min(270,x+drag.dx));drag.o.y=Math.max(65,Math.min(500,y+drag.dy));draw()};
 $('s').onpointerup=$('s').onpointercancel=()=>drag=null;
 $('s').onkeydown=e=>{const t=e.target.closest('[data-t]');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();tapTerm(t.dataset.t)}};
-const drawer=$('drawer'),openDrawer=o=>{drawer.classList.toggle('open',o);drawer.inert=!o;$('addBtn').setAttribute('aria-expanded',o)};
+const drawer=$('drawer'),openDrawer=o=>{drawer.classList.toggle('open',o);drawer.inert=!o;$('addBtn').setAttribute('aria-expanded',o);$('addBtn').classList.toggle('on',o);['run','undo','clear'].forEach(i=>$(i).hidden=o)};
 function addPart(t){stop();
  if(SUP[t]){push();const p=S.p[0];p.k=t;if(t=='BAT')S.V=9;sel='p0'}
  else{if(S.p.length>=10){$('st').textContent='The bench is full. Delete a part first.';return openDrawer(false)}
