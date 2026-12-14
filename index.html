@@ -18,8 +18,17 @@ text{fill:var(--ink);font-size:12px;text-anchor:middle;pointer-events:none}.term
 #drawer{display:grid;grid-template-rows:0fr;visibility:hidden;transition:.25s}#drawer>div{overflow:hidden}#drawer.open{grid-template-rows:1fr;visibility:visible}#drawer h2{font-size:13px;color:var(--mute);margin-top:6px}#drawer .row{margin:4px 0}
 .on{border:2px solid var(--teal);font-weight:700}@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
 .wire.red{stroke:#d63a32}.wire.blue{stroke:#2777d8}.wire.green{stroke:#269350}path.wire{stroke-linejoin:round}body{padding-bottom:96px}
+section{display:none}section.show{display:block}h2{font-size:20px;margin:14px 0 8px}
+nav{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:3px solid var(--flow);padding:4px 0 env(safe-area-inset-bottom);z-index:5}
+nav a{display:grid;justify-items:center;min-height:52px;color:var(--mute);text-decoration:none;font-size:11px;align-content:center}nav a[aria-current]{color:var(--teal);font-weight:700}svg.ic{width:22px;height:22px;background:none;border-radius:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero{background:#14232e;color:#eef6f7;border-radius:18px;padding:18px;margin-top:10px;border-bottom:6px solid;border-image:repeating-linear-gradient(135deg,#ffc52e 0 10px,#14232e 10px 20px) 6}.hero h1{font-size:24px}
+.bar{height:10px;background:var(--grid);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#47cfc0,#ffd04a)}
+.card{display:block;width:100%;text-align:left;background:var(--panel);border-radius:12px;padding:12px;margin:8px 0;border-left:5px solid var(--copper)}.card.done{border-left-color:var(--teal)}.card small{display:block;color:var(--mute)}
+#mission:not(:empty){background:var(--panel);border:2px solid var(--flow);border-radius:12px;padding:10px;margin:6px 0}
+input[type=text]{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--grid);background:var(--panel);color:var(--ink);font:inherit}
+a.card{color:var(--ink);text-decoration:none}
 </style></head><body>
-<header><h1>Circuit Laboratory</h1><button id="dir">Conventional flow</button><button id="theme">Theme</button></header>
+<main><section id="home"></section><section id="missions"></section><section id="progress"></section><section id="profile"></section><section id="lab"><header><h1>Circuit Laboratory</h1><button id="dir">Conventional flow</button></header><div id="mission" role="status"></div>
 <div class="meters"><div><b id="mv"></b><span>Supply</span></div><div><b id="mi"></b><span>Current</span></div><div><b id="mr"></b><span>Resistance</span></div><div><b id="mp"></b><span>Power</span></div></div>
 <div class="row"><label>Set voltage <output id="ov"></output><input id="V" type="range" min="1.5" max="24" step="0.5"></label><label>Current limit <output id="oi"></output><input id="L" type="range" min="0.01" max="3" step="0.01"></label></div>
 <p id="st" role="status"></p>
@@ -28,4 +37,4 @@ text{fill:var(--ink);font-size:12px;text-anchor:middle;pointer-events:none}.term
 <div class="row" id="colors" role="group" aria-label="Wire colour"></div>
 <div class="bench"><svg id="s" viewBox="0 0 360 560" aria-label="Circuit workspace"></svg><div class="rail" aria-label="Swipe here to scroll the page"></div></div>
 <p id="report" role="status" style="white-space:pre-line"></p><div class="row" id="tools"></div>
-<script src="app.js"></script></body></html>
+</section></main><nav aria-label="Main"></nav><script src="app.js"></script><script src="game.js"></script></body></html>

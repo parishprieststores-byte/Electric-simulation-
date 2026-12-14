@@ -24,6 +24,7 @@ function nodal(E){
   const R=(p,i,j,r)=>two(p,i,j,[1/r,0]);
   S.w.forEach(w=>{const a=ix[w[0]],b=ix[w[1]];inc(a,a,[1000,0]);inc(b,b,[1000,0]);inc(a,b,[-1000,0]);inc(b,a,[-1000,0])});
   S.p.forEach(p=>{const t=p.t,on=st[p.id];
+   if(p.out)return;
    if(t=='V')two(p,0,1,[20,0],E*20);
    else if(t=='R')R(p,0,1,p.r);
    else if(t=='P'){if(ac)two(p,0,1,[0,W*p.c/1e6])}
@@ -104,7 +105,7 @@ function draw(){
  res.br.forEach(e=>{const a=term(e.p.id+':'+e.m),b=term(e.p.id+':'+e.n);h+=flow(e.p.t=='V'?`M${b}L${a}`:`M${a}L${b}`,e.p.broken?0:e.i)});
  S.p.forEach(p=>pins(p).forEach((_,i)=>{const k=p.id+':'+i,[x,y]=term(k);h+=`<g data-t="${k}" tabindex="0" role="button" aria-label="${NAME[p.t]} terminal ${pins(p)[i][2]||i+1}"><circle cx="${x}" cy="${y}" r="20" fill="transparent"/><circle class="${pick==k?'pick':'term'}" cx="${x}" cy="${y}" r="8"/></g>`}));
  $('s').innerHTML=h;flows=[...document.querySelectorAll('.dots')];
- tools();save();
+ tools();save();window.afterDraw?.();
 }
 function tools(){
  const t=$('tools');t.innerHTML='';
@@ -161,7 +162,6 @@ $('dir').onclick=e=>{electron=!electron;e.target.textContent=electron?'Electron 
 const setTheme=t=>{document.documentElement.dataset.theme=t};
 let th;try{th=localStorage.getItem('es2-theme')}catch(e){}
 setTheme(th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
-$('theme').onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('es2-theme',t)}catch(e){}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,off=0;
 requestAnimationFrame(function step(ms){off+=Math.min(50,ms-last)/1000;last=ms;
  if(!still)flows.forEach(f=>{const i=+f.dataset.i,speed=Math.min(140,8+Math.sqrt(Math.abs(i))*120);f.style.strokeDashoffset=S.p[0].k=='AC'?Math.sin(off*6)*speed/6:-((off*speed*Math.sign(i)*(electron?-1:1))%16)});
