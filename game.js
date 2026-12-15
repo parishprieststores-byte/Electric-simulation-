@@ -57,7 +57,7 @@ function page(){
  $('home').innerHTML=`<div class="hero"><h1>Electric Simulator</h1><p>${esc(G.name||'Welcome, engineer')}. ${rank()}, ${xp()} XP earned, ${wallet()} XP to spend</p>${bar(G.done.length,9)}<p>${G.done.length} of 9 missions complete</p></div><h2>${next<0?LV[G.level]+' level complete':'Your next mission'}</h2>${next<0?'':card(M[next],next)}<a class="card" href="#lab">Open Circuit Laboratory<small>Build and test freely</small></a><h2>Levels</h2>`+LV.map((l,i)=>{const n=G.done.filter(d=>M[d][0]==i).length;return`<a class="card" href="#missions" data-l="${i}"><b>${l}</b><small>${n} of 3 complete</small>${bar(n,3)}</a>`}).join('');
  $('missions').innerHTML=`<h2>Missions</h2><div class="row">${LV.map((l,i)=>`<button data-l="${i}" class="${i==G.level?'on':''}" aria-pressed="${i==G.level}">${l}</button>`).join('')}</div>`+M.map((m,i)=>m[0]==G.level?card(m,i):'').join('');
  $('progress').innerHTML=`<h2>Progress</h2><p>${rank()}, ${xp()} XP</p>`+LV.map((l,i)=>{const n=G.done.filter(d=>M[d][0]==i).length;return`<div class="card">${l}: ${n} of 3${bar(n,3)}</div>`}).join('');
- $('profile').innerHTML=`<h2>Player profile</h2><label>Your name<input type="text" id="name" maxlength="24" value="${esc(G.name)}"></label><div class="row"><button id="theme">Switch light or dark theme</button><button id="reset">${armed?'Tap again to erase progress':'Reset progress'}</button></div>`;
+ $('profile').innerHTML=`<h2>Player profile</h2><label>Your name<input type="text" id="name" maxlength="24" value="${esc(G.name)}"></label><div class="row"><button id="theme">Switch light or dark theme</button><button id="reset">${armed?'Tap again to erase progress':'Reset progress'}</button></div><p>App version 11</p>`;
  $('name').oninput=e=>{G.name=e.target.value;keep()};
  $('theme').onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('es2-theme',t)}catch(e){}};
  $('reset').onclick=()=>{if(armed){G.done=[];G.seen=[];G.spent=0;G.now=null;keep()}armed=!armed;page();draw()};
@@ -66,16 +66,17 @@ document.querySelector('main').addEventListener('click',e=>{
  const l=e.target.closest('[data-l]'),m=e.target.closest('[data-m]');
  if(l){G.level=+l.dataset.l;keep();page()}
  if(m){const i=+m.dataset.m;if(G.now!=i){push();stop();S=fresh();sel=pick=null;G.now=i;hint='';G.level=M[i][0];keep()}location.hash='lab';draw()}
+ if(e.target.id=='hint'&&(G.now==null||G.done.includes(G.now))){$('st').textContent='Hints work during a mission. Tap Missions and choose one that is not completed.';return}
  if(e.target.id=='hint'){const h=diagnose();G.seen=G.seen||[];const key=G.now+h;
   if(!G.seen.includes(key)&&wallet()<COST)hint='Not enough XP. Complete another mission to earn more.';
-  else{if(!G.seen.includes(key)){G.seen.push(key);G.spent=(G.spent||0)+COST;keep()}hint=h}draw();page()}
+  else{if(!G.seen.includes(key)){G.seen.push(key);G.spent=(G.spent||0)+COST;keep()}hint=h}draw();page();$('st').textContent='Hint: '+hint+' ('+wallet()+' XP left)'}
  if(e.target.id=='leave'){G.now=null;keep();draw()}});
 window.afterDraw=()=>{
  const i=G.now,box=$('mission');if(i==null){box.innerHTML='';guide();return}
  let won=G.done.includes(i);
  if(!won&&running&&M[i][3]()){G.done.push(i);won=true;keep();page()}
  const step=guide();
- box.innerHTML=`<b>${won?'Mission complete: ':''}${M[i][1]}</b><br>${won?'+'+XP[M[i][0]]+' XP earned.':M[i][2]+' Tap Run test to check.'} ${step?'<p><b>'+step+'</b></p>':''}${!won&&hint?'<p>Hint: '+hint+'</p>':''}<div class="row">${won?'':`<button id="hint">Hint (${COST} XP)</button><span>${wallet()} XP to spend</span>`}<button id="leave">Free build</button></div>`;
+ box.innerHTML=`<b>${won?'Mission complete: ':''}${M[i][1]}</b><br>${won?'+'+XP[M[i][0]]+' XP earned.':M[i][2]+' Tap Run test to check.'} ${step?'<p><b>'+step+'</b></p>':''}${!won&&hint?'<p>Hint: '+hint+'</p>':''}<div class="row">${won?'':`<span>${wallet()} XP to spend</span>`}<button id="leave">Free build</button></div>`;
 };
 addEventListener('hashchange',()=>{armed=false;page();scrollTo(0,0)});
 page();draw();

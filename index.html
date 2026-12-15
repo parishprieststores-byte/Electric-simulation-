@@ -29,15 +29,16 @@ input[type=text]{height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 a.card{color:var(--ink);text-decoration:none}
 .guide{outline:4px solid var(--flow);animation:glow 1s infinite alternate}circle.guide{outline:0;stroke:var(--flow);stroke-width:8}@keyframes glow{to{opacity:.55}}@media(prefers-reduced-motion:reduce){.guide{animation:none}}
 body.full #lab>header,body.full #mission,body.full .meters,body.full #lab label,body.full #colors,body.full nav{display:none}body.full{padding-bottom:24px}
+.body.base{fill:transparent;stroke:none}.body.base.sel{stroke-width:3;stroke:var(--teal)}.term{fill:#24140e;stroke:#e0702a;stroke-width:5}.pl{fill:#fff;stroke:#111;stroke-width:3px;paint-order:stroke;font-size:10px}
 </style></head><body>
 <main><section id="home"></section><section id="missions"></section><section id="progress"></section><section id="profile"></section><section id="lab"><header><h1>Circuit Laboratory</h1><button id="dir">Conventional flow</button></header><div id="mission" role="status"></div>
 <div class="meters"><div><b id="mv"></b><span>Supply</span></div><div><b id="mi"></b><span>Current</span></div><div><b id="mr"></b><span>Resistance</span></div><div><b id="mp"></b><span>Power</span></div></div>
 <div class="row"><label>Set voltage <output id="ov"></output><input id="V" type="range" min="1.5" max="24" step="0.5"></label><label>Current limit <output id="oi"></output><input id="L" type="range" min="0.01" max="3" step="0.01"></label></div>
 <p id="st" role="status"></p>
-<div class="row"><button id="run">Run test</button><button id="addBtn" aria-expanded="false" aria-controls="drawer">Add part</button><button id="undo">Undo</button><button id="clear">Clear bench</button></div>
+<div class="row"><button id="run">Run test</button><button id="hint">Hint (25 XP)</button><button id="addBtn" aria-expanded="false" aria-controls="drawer">Add part</button><button id="undo">Undo</button><button id="clear">Clear bench</button></div>
 <div id="drawer" inert><div></div></div>
 <div class="row" id="colors" role="group" aria-label="Wire colour"></div>
 <div class="row"><button id="full">Full screen</button><button id="size">Larger bench</button></div>
 <div class="bench"><svg id="s" viewBox="0 0 360 560" aria-label="Circuit workspace"></svg><div class="rail" aria-label="Swipe here to scroll the page"></div></div>
 <p id="report" role="status" style="white-space:pre-line"></p><div class="row" id="tools"></div>
-</section></main><nav aria-label="Main"></nav><script src="app.js"></script><script src="game.js"></script></body></html>
+</section></main><nav aria-label="Main"></nav><script src="art.js"></script><script src="app.js"></script><script src="game.js"></script></body></html>

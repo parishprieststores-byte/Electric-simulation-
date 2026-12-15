@@ -72,7 +72,7 @@ const INFO={V:'Supply: pushes current round the circuit. Found as batteries, ada
 const fmt=(x,u)=>Math.abs(x)<1&&x?(x*1000).toFixed(Math.abs(x)<.01?1:0)+' m'+u:x.toFixed(2)+' '+u;
 
 let big=false;try{big=localStorage.getItem('es2-big')=='1'}catch(e){}
-const BW=()=>big?540:360,BH=()=>big?840:560,body=p=>[p.t=='KM'?62:p.t=='K'?40:31,p.t=='K'||p.t=='KM'||p.t=='T'?30:22];
+const BW=()=>big?540:360,BH=()=>big?840:560,body=p=>[p.t=='KM'?62:p.t=='K'?40:31,30];
 /* cheapest right-angle path on a 10-unit grid: parts, terminals, other wires and turns all cost extra */
 function router(){
  const W=BW()/10+1,H=BH()/10+1,cost=new Array(W*H).fill(1),D=[1,W,-1,-W];
@@ -102,28 +102,16 @@ function draw(){S.p.forEach(snap);
  $('run').textContent=running?'Stop test':'Run test';$('run').classList.toggle('on',running);$('report').textContent=report;
  $('mv').textContent=u.toFixed(2)+' V';$('mi').textContent=fmt(I>1e-5?I:0,'A');$('mr').textContent=I>1e-5?(u/I).toFixed(1)+' Ω':'open';$('mp').textContent=fmt(I>1e-5?u*I:0,'W');
  $('V').value=S.V;$('L').value=S.L;$('ov').textContent=S.V+' V';$('oi').textContent=fmt(S.L,'A');
- let h='<pattern id="g" x="-10" y="-10" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.4" fill="var(--grid)"/></pattern><rect width="2000" height="2000" fill="url(#g)" pointer-events="none"/>';
+ let h=DEFS+'<pattern id="g" x="-10" y="-10" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.4" fill="var(--grid)"/></pattern><rect width="2000" height="2000" fill="url(#g)" pointer-events="none"/>';
  const flow=(d,i)=>Math.abs(i)>1e-4?`<path class="dots" d="${d}" data-i="${i}"/>`:'';
  const route=router();$('s').setAttribute('viewBox',`0 0 ${BW()} ${BH()}`);
  S.w.forEach((w,k)=>{const d=route(w);
   h+=`<g data-w="${k}"><path class="wire ${w[2]||'red'}${sel=='w'+k?' sel':''}" d="${d}"/><path class="hit" d="${d}"/></g>`+flow(d,res.w[k])});
- S.p.forEach(p=>{const q=info[p.id],c=sel=='p'+p.id?' sel':'',wide=p.t=='K'||p.t=='KM',hw=body(p)[0],hh=body(p)[1];let g=`<rect class="body${c}" x="${-hw}" y="${-hh}" width="${2*hw}" height="${2*hh}" rx="9"/>`+pins(p).map(([x,y,n])=>`<path class="wire" d="M${x} ${y}L${Math.max(-hw,Math.min(hw,x))} ${Math.max(-hh,Math.min(hh,y))}"/><text x="${x*.62}" y="${y*.55+4}">${n}</text>`).join(''),label=NAME[p.t];
-  if(p.t=='P'){label=p.c+' µF';g+=`<path class="wire" d="M-22 0H-5M5 0H22M-5-14V14M5-14V14"/>`}
-  if(p.t=='T')g+=`<path class="wire" d="M-9-18q10 6 0 12t0 12t0 12M9-18q-10 6 0 12t0 12t0 12"/>`;
-  if(p.t=='KM')g+=`<rect x="-30" y="-13" width="60" height="26" rx="4" fill="#222c34"/><path d="M-22 ${res.st[p.id]?3:-3}h13m5 0h8m5 0h13" stroke="#3f93e8" stroke-width="8"/>`;
-  if(wide)label+=res.st[p.id]?': pulled in':'';
-  if(p.t=='V'){label=SUP[p.k||'DC'];g+=p.k=='AC'?`<path class="wire" d="M-16 0q8-18 16 0t16 0"/>`:`<text x="-17" y="5">+</text><text x="17" y="5">−</text>`+(p.k=='BAT'?`<path d="M-4-13V13M5-7V7" stroke="var(--ink)" stroke-width="3"/>`:'')}
-  if(p.t=='I')g+=`<path d="M-9-11L9 0-9 11Z M9-11V11" fill="var(--mute)" stroke="var(--ink)" stroke-width="3"/>`;
-  if(p.t=='M')g+=`<circle r="17" fill="none" stroke="var(--ink)"/><path class="wire${Math.abs(q.i)>.02&&!p.broken?' spin':''}" d="M-11 0H11M0-11V11"/>`;
-  if(p.t=='C'){label=p.on?'Breaker on':'Breaker off';g+=`<rect x="-16" y="-20" width="32" height="40" rx="3" fill="#e4e9ec" stroke="#66747f"/><rect x="-10" y="${p.on?-15:1}" width="20" height="14" rx="2" fill="#2777d8"/><path d="M-10 17H10" stroke="#66747f" stroke-width="2"/>`}
-  if(p.t=='O'||p.t=='N'){label=(p.t=='O'?'NO':'NC')+(p.on?' pressed':' button');g+=`<circle r="${p.on?11:15}" fill="${p.t=='O'?'#269350':'#d63a32'}" stroke="var(--ink)" stroke-width="2"/>`}
-  if(p.t=='R'){label=p.r+' Ω';g+=`<path class="wire" d="M-22 0l5-9 9 18 9-18 9 18 9-18 3 9"/>`}
-  if(p.t=='B'){const lit=Math.min(1,Math.abs(q.u)/12);g+=`<circle r="17" fill="var(--flow)" opacity="${p.broken?0:lit}"/><circle cy="-3" r="17" fill="#cfe6f5" fill-opacity=".25" stroke="#718792" stroke-width="2"/><path class="wire" d="M-7 9V-4l3 4 4-8 4 8 3-4V9"/><path d="M-8 13H8M-7 17H7M-5 21H5" stroke="#8d9aa3" stroke-width="3"/>`}
-  if(p.t=='D'){g+=`<circle r="18" fill="var(--bad)" opacity="${p.broken?0:Math.min(1,q.i/.015)}"/><path d="M-9-11L9 0-9 11Z M9-11V11" fill="var(--mute)" stroke="var(--ink)" stroke-width="3"/>`}
-  if(p.t=='S'){label=p.on?'Switch on':'Switch off';g+=`<path class="wire" d="M-18 0L${p.on?'18 0':'12 -16'}"/><circle cx="-18" r="4"/><circle cx="18" r="4"/>`}
-  if(p.t=='F')g+=`<path class="wire" d="${p.broken?'M-22 0H-6M6 0H22':'M-22 0Q-11-10 0 0T22 0'}"/>`;
-  if(p.broken)label+=' (burnt)';
-  h+=`<g transform="translate(${p.x} ${p.y})"><g data-p="${p.id}" transform="rotate(${p.a})">${g}</g><text y="${wide?58:p.t=='T'||p.t=='Q'?50:36}">${label}</text></g>`});
+ S.p.forEach(p=>{const q=info[p.id],c=sel=='p'+p.id?' sel':'',wide=p.t=='K'||p.t=='KM',[hw,hh]=body(p);
+  let label=p.t=='V'?SUP[p.k||'DC']:p.t=='R'?p.r+' Ω':p.t=='P'?p.c+' µF':p.t=='S'?(p.on?'Switch on':'Switch off'):p.t=='C'?(p.on?'Breaker on':'Breaker off'):p.t=='O'||p.t=='N'?(p.t=='O'?'NO':'NC')+(p.on?' pressed':' button'):NAME[p.t];
+  if(wide&&res.st[p.id])label+=': pulled in';if(p.broken)label+=' (burnt)';
+  const g=`<rect class="body base${c}" x="${-hw}" y="${-hh}" width="${2*hw}" height="${2*hh}" rx="9"/>`+pins(p).map(([x,y])=>L(`M${x} ${y}L${Math.max(-hw,Math.min(hw,x))} ${Math.max(-hh,Math.min(hh,y))}`,'#b87333',4)).join('')+art(p,q,res.st[p.id])+pins(p).map(([x,y,n])=>n?`<text class="pl" x="${x*.66}" y="${y*.6+4}">${n}</text>`:'').join('');
+  h+=`<g transform="translate(${p.x} ${p.y})"><g data-p="${p.id}" transform="rotate(${p.a})">${g}</g><text y="${wide?58:p.t=='T'||p.t=='Q'?50:48}">${label}</text></g>`});
  res.br.forEach(e=>{const a=term(e.p.id+':'+e.m),b=term(e.p.id+':'+e.n);h+=flow(e.p.t=='V'?`M${b}L${a}`:`M${a}L${b}`,e.p.broken?0:e.i)});
  S.p.forEach(p=>pins(p).forEach((_,i)=>{const k=p.id+':'+i,[x,y]=term(k);h+=`<g data-t="${k}" tabindex="0" role="button" aria-label="${NAME[p.t]} terminal ${pins(p)[i][2]||i+1}"><circle cx="${x}" cy="${y}" r="20" fill="transparent"/><circle class="${pick==k?'pick':'term'}" cx="${x}" cy="${y}" r="8"/></g>`}));
  $('s').innerHTML=h;flows=[...document.querySelectorAll('.dots')];
@@ -163,7 +151,7 @@ $('s').onpointermove=e=>{if(!drag)return;const[x,y]=at(e);if(!drag.moved){if(Mat
  drag.o.x=x+drag.dx;drag.o.y=y+drag.dy;draw()};
 $('s').onpointerup=$('s').onpointercancel=()=>drag=null;
 $('s').onkeydown=e=>{const t=e.target.closest('[data-t]');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();tapTerm(t.dataset.t)}};
-const drawer=$('drawer'),openDrawer=o=>{drawer.classList.toggle('open',o);drawer.inert=!o;$('addBtn').setAttribute('aria-expanded',o);$('addBtn').classList.toggle('on',o);['run','undo','clear'].forEach(i=>$(i).hidden=o);window.afterDraw?.()};
+const drawer=$('drawer'),openDrawer=o=>{drawer.classList.toggle('open',o);drawer.inert=!o;$('addBtn').setAttribute('aria-expanded',o);$('addBtn').classList.toggle('on',o);['run','hint','undo','clear'].forEach(i=>$(i).hidden=o);window.afterDraw?.()};
 function addPart(t){stop();
  if(SUP[t]){push();const p=S.p[0];p.k=t;if(t=='BAT')S.V=9;sel='p0'}
  else{if(S.p.length>=10){$('st').textContent='The bench is full. Delete a part first.';return openDrawer(false)}
