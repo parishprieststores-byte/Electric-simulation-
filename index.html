@@ -27,6 +27,8 @@ nav a{display:grid;justify-items:center;min-height:52px;color:var(--mute);text-d
 #mission:not(:empty){background:var(--panel);border:2px solid var(--flow);border-radius:12px;padding:10px;margin:6px 0}
 input[type=text]{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--grid);background:var(--panel);color:var(--ink);font:inherit}
 a.card{color:var(--ink);text-decoration:none}
+.guide{outline:4px solid var(--flow);animation:glow 1s infinite alternate}circle.guide{outline:0;stroke:var(--flow);stroke-width:8}@keyframes glow{to{opacity:.55}}@media(prefers-reduced-motion:reduce){.guide{animation:none}}
+body.full #lab>header,body.full #mission,body.full .meters,body.full #lab label,body.full #colors,body.full nav{display:none}body.full{padding-bottom:24px}
 </style></head><body>
 <main><section id="home"></section><section id="missions"></section><section id="progress"></section><section id="profile"></section><section id="lab"><header><h1>Circuit Laboratory</h1><button id="dir">Conventional flow</button></header><div id="mission" role="status"></div>
 <div class="meters"><div><b id="mv"></b><span>Supply</span></div><div><b id="mi"></b><span>Current</span></div><div><b id="mr"></b><span>Resistance</span></div><div><b id="mp"></b><span>Power</span></div></div>
@@ -35,6 +37,7 @@ a.card{color:var(--ink);text-decoration:none}
 <div class="row"><button id="run">Run test</button><button id="addBtn" aria-expanded="false" aria-controls="drawer">Add part</button><button id="undo">Undo</button><button id="clear">Clear bench</button></div>
 <div id="drawer" inert><div></div></div>
 <div class="row" id="colors" role="group" aria-label="Wire colour"></div>
+<div class="row"><button id="full">Full screen</button><button id="size">Larger bench</button></div>
 <div class="bench"><svg id="s" viewBox="0 0 360 560" aria-label="Circuit workspace"></svg><div class="rail" aria-label="Swipe here to scroll the page"></div></div>
 <p id="report" role="status" style="white-space:pre-line"></p><div class="row" id="tools"></div>
 </section></main><nav aria-label="Main"></nav><script src="app.js"></script><script src="game.js"></script></body></html>
