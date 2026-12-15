@@ -9,7 +9,7 @@ const part=id=>S.p.find(p=>p.id==id);
 const PINS={Q:[[-46,0,'B'],[34,-34,'C'],[34,34,'E']],T:[[-46,-24,'P1'],[-46,24,'P2'],[46,-24,'S1'],[46,24,'S2']],
  K:[[-50,-40,'A1'],[50,-40,'A2'],[-50,40,'COM'],[0,40,'NO'],[50,40,'NC']],
  KM:[[-75,0,'A1'],[75,0,'A2'],[-48,-44,'L1'],[0,-44,'L2'],[48,-44,'L3'],[-48,44,'T1'],[0,44,'T2'],[48,44,'T3']]};
-const pins=p=>PINS[p.t]||[[-46,0,''],[46,0,'']];
+const pins=p=>PINS[p.t]||[[-40,0,''],[40,0,'']];
 function term(k){const[id,i]=k.split(':'),p=part(id),[x,y]=pins(p)[i],r=p.a*Math.PI/180,c=Math.cos(r),n=Math.sin(r);return[Math.round(p.x+x*c-y*n),Math.round(p.y+x*n+y*c)]}
 
 /* complex nodal analysis (imaginary parts are zero on DC) */
@@ -76,13 +76,18 @@ function route(w,k){
  const[x,y,sx,sy]=end(w[0]),[X,Y,tx,ty]=end(w[1]),lane=(Math.abs(sy-ty)<40?Math.max(sy,ty)+44:(sy+ty)/2)+(k%3)*7;
  return`M${x} ${y}L${sx} ${sy}V${lane}H${tx}V${ty}L${X} ${Y}`;
 }
-function draw(){
+/* keep every part inside the bench and centred on a dot (dots are 20 units apart) */
+function snap(p){
+ const r=p.a*Math.PI/180,c=Math.abs(Math.cos(r)),n=Math.abs(Math.sin(r)),P=pins(p),w=Math.max(31,...P.map(q=>Math.abs(q[0]))),h=Math.max(22,...P.map(q=>Math.abs(q[1])));
+ const fit=(v,e,max)=>{const lo=Math.ceil((e+10)/20)*20,hi=Math.floor((max-e-10)/20)*20;return Math.max(lo,Math.min(hi,Math.round(v/20)*20))};
+ p.x=fit(p.x,w*c+h*n,360);p.y=fit(p.y,w*n+h*c,560)}
+function draw(){S.p.forEach(snap);
  solve();const{info,I}=res,u=info[0].u;
  const bat=S.p[0].k=='BAT';$('V').disabled=bat;
  $('run').textContent=running?'Stop test':'Run test';$('run').classList.toggle('on',running);$('report').textContent=report;
  $('mv').textContent=u.toFixed(2)+' V';$('mi').textContent=fmt(I>1e-5?I:0,'A');$('mr').textContent=I>1e-5?(u/I).toFixed(1)+' Ω':'open';$('mp').textContent=fmt(I>1e-5?u*I:0,'W');
  $('V').value=S.V;$('L').value=S.L;$('ov').textContent=S.V+' V';$('oi').textContent=fmt(S.L,'A');
- let h='';
+ let h='<pattern id="g" x="-10" y="-10" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.4" fill="var(--grid)"/></pattern><rect width="360" height="560" fill="url(#g)" pointer-events="none"/>';
  const flow=(d,i)=>Math.abs(i)>1e-4?`<path class="dots" d="${d}" data-i="${i}"/>`:'';
  S.w.forEach((w,k)=>{const d=route(w,k);
   h+=`<g data-w="${k}"><path class="wire ${w[2]||'red'}${sel=='w'+k?' sel':''}" d="${d}"/><path class="hit" d="${d}"/></g>`+flow(d,res.w[k])});
@@ -138,7 +143,7 @@ $('s').onpointerdown=e=>{
  else sel=w?'w'+w.dataset.w:null;
  pick=null;draw()};
 $('s').onpointermove=e=>{if(!drag)return;const[x,y]=at(e);if(!drag.moved){if(Math.hypot(x-drag.sx,y-drag.sy)<6)return;push();drag.moved=true}
- drag.o.x=Math.max(90,Math.min(270,x+drag.dx));drag.o.y=Math.max(65,Math.min(500,y+drag.dy));draw()};
+ drag.o.x=x+drag.dx;drag.o.y=y+drag.dy;draw()};
 $('s').onpointerup=$('s').onpointercancel=()=>drag=null;
 $('s').onkeydown=e=>{const t=e.target.closest('[data-t]');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();tapTerm(t.dataset.t)}};
 const drawer=$('drawer'),openDrawer=o=>{drawer.classList.toggle('open',o);drawer.inert=!o;$('addBtn').setAttribute('aria-expanded',o);$('addBtn').classList.toggle('on',o);['run','undo','clear'].forEach(i=>$(i).hidden=o)};
