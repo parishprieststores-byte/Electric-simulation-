@@ -5,12 +5,7 @@ L=(d,s,w=2)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" strok
 T=(x,y,t,f='#222',z=8)=>`<text x="${x}" y="${y}" style="fill:${f};font-size:${z}px;font-weight:700">${t}</text>`;
 const grad=(id,a,b,c,v)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
 const DEFS=`<defs>${grad('white','#cfd5da','#fff','#b9c1c8')}${grad('metal','#6d7880','#e8edf0','#5d666d',1)}${grad('black','#161b20','#46525c','#101418')}${grad('blue','#174a9c','#4d93f0','#12377a',1)}${grad('copper','#8a4a16','#f2a75c','#7a3f10',1)}</defs>`;
-/* photo cut-outs: [file, width, height]; AC source has no photo and stays drawn */
-const PH={V:['psu',70,66],BAT:['bat',42,70],B:['bulb',52,72],D:['led',24,72],S:['sw',52,66],O:['no',48,68],N:['nc',48,68],M:['mot',68,64],C:['brk',38,70],F:['fuse',60,58],R:['res',66,30],I:['dio',62,54],P:['cap',42,68],Q:['q',34,66],T:['tr',72,66],K:['relay',62,70],KM:['km',84,76]};
 function art(p,q,on){
- const key=p.t=='V'?(p.k=='BAT'?'BAT':p.k=='AC'?null:'V'):p.t;
- if(PH[key]){const[n,w,h]=PH[key],live=!p.broken,o=p.t=='B'?q.u/12:p.t=='D'?q.i/.015:0;
-  return(live&&o>.02?`<circle cy="-14" r="30" fill="${p.t=='B'?'#ffd23a':'#ff4a3d'}" opacity="${Math.min(.6,o*.6)}"/>`:'')+`<image href="ph-${n}.png" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"${p.broken?' opacity=".35"':''}/>`+(p.t=='M'&&live&&Math.abs(q.i)>.02?'<path class="spin" d="M-9 0H9M0-9V9" stroke="#ffd04a" stroke-width="3"/>':'')}
  const t=p.t,live=!p.broken,glow=(y,r,f,o)=>`<circle cy="${y}" r="${r}" fill="${f}" opacity="${live?Math.min(.65,o):0}"/>`;
  if(t=='V'){
   if(p.k=='BAT')return R(-28,-20,50,40,'url(#black)',5)+R(-28,-20,16,40,'url(#copper)',5)+R(22,-7,7,14,'url(#metal)',1)+T(-20,4,'+','#fff',12)+T(13,4,'−','#fff',12);

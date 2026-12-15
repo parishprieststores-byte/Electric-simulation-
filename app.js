@@ -111,7 +111,7 @@ function draw(){S.p.forEach(snap);
   let label=p.t=='V'?SUP[p.k||'DC']:p.t=='R'?p.r+' Ω':p.t=='P'?p.c+' µF':p.t=='S'?(p.on?'Switch on':'Switch off'):p.t=='C'?(p.on?'Breaker on':'Breaker off'):p.t=='O'||p.t=='N'?(p.t=='O'?'NO':'NC')+(p.on?' pressed':' button'):NAME[p.t];
   if(wide&&res.st[p.id])label+=': pulled in';if(p.broken)label+=' (burnt)';
   const g=`<rect class="body base${c}" x="${-hw}" y="${-hh}" width="${2*hw}" height="${2*hh}" rx="9"/>`+pins(p).map(([x,y])=>L(`M${x} ${y}L${Math.max(-hw,Math.min(hw,x))} ${Math.max(-hh,Math.min(hh,y))}`,'#b87333',4)).join('')+art(p,q,res.st[p.id])+pins(p).map(([x,y,n])=>n?`<text class="pl" x="${x*.66}" y="${y*.6+4}">${n}</text>`:'').join('');
-  h+=`<g transform="translate(${p.x} ${p.y})"><g data-p="${p.id}" transform="rotate(${p.a})">${g}</g><text y="${wide?58:p.t=='T'||p.t=='Q'?50:48}">${label}</text></g>`});
+  h+=`<g transform="translate(${p.x} ${p.y})"><g data-p="${p.id}" transform="rotate(${p.a})">${g}</g><text y="${wide?58:p.t=='T'||p.t=='Q'?50:42}">${label}</text></g>`});
  res.br.forEach(e=>{const a=term(e.p.id+':'+e.m),b=term(e.p.id+':'+e.n);h+=flow(e.p.t=='V'?`M${b}L${a}`:`M${a}L${b}`,e.p.broken?0:e.i)});
  S.p.forEach(p=>pins(p).forEach((_,i)=>{const k=p.id+':'+i,[x,y]=term(k);h+=`<g data-t="${k}" tabindex="0" role="button" aria-label="${NAME[p.t]} terminal ${pins(p)[i][2]||i+1}"><circle cx="${x}" cy="${y}" r="20" fill="transparent"/><circle class="${pick==k?'pick':'term'}" cx="${x}" cy="${y}" r="8"/></g>`}));
  $('s').innerHTML=h;flows=[...document.querySelectorAll('.dots')];
